@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; color: #38bdf8; margin-bottom: 4px; }
+  .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+
+  /* Filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; max-width: 760px; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid #334155; background: transparent; color: #94a3b8; cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
+  .filter-btn.active { background: #38bdf8; border-color: #38bdf8; color: #0f172a; font-weight: 600; }
+
+  /* Stats bar */
+  .stats { display: flex; gap: 20px; margin-bottom: 16px; }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.4rem; font-weight: 700; }
+  .stat-label { font-size: 0.72rem; color: #64748b; }
+  .stat-val.green { color: #4ade80; }
+  .stat-val.red { color: #f87171; }
+  .stat-val.blue { color: #38bdf8; }
+
+  /* Progress */
+  .progress-wrap { width: 100%; max-width: 680px; background: #1e293b; border-radius: 8px; height: 6px; margin-bottom: 20px; }
+  .progress-bar { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #38bdf8, #818cf8); transition: width 0.4s; }
+
+  /* Card */
+  .card { background: #1e293b; border-radius: 16px; padding: 28px; width: 100%; max-width: 680px; border: 1px solid #334155; margin-bottom: 16px; }
+  .q-meta { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .badge-topic { background: #1d4ed8; color: #bfdbfe; }
+  .badge-pts { background: #4f46e5; color: #e0e7ff; }
+  .badge-co { background: #065f46; color: #a7f3d0; }
+  .q-num { color: #64748b; font-size: 0.8rem; margin-bottom: 8px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 20px; font-weight: 500; }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #334155; background: #0f172a; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; color: #cbd5e1; }
+  .opt:hover:not(.locked) { border-color: #38bdf8; background: #162032; color: #f1f5f9; }
+  .opt .letter { width: 26px; height: 26px; border-radius: 50%; background: #334155; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+  .opt.correct { border-color: #4ade80; background: #052e16; color: #bbf7d0; }
+  .opt.correct .letter { background: #4ade80; color: #052e16; }
+  .opt.wrong { border-color: #f87171; background: #2c0707; color: #fca5a5; }
+  .opt.wrong .letter { background: #f87171; color: #2c0707; }
+  .opt.locked { cursor: default; }
+  .opt.dimmed { opacity: 0.4; }
+
+  /* Explanation */
+  .explanation { margin-top: 16px; padding: 12px 16px; background: #0f172a; border-radius: 10px; border-left: 3px solid #38bdf8; font-size: 0.88rem; color: #94a3b8; display: none; }
+  .explanation.show { display: block; }
+
+  /* Buttons */
+  .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn { padding: 10px 22px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+  .btn-next { background: #38bdf8; color: #0f172a; }
+  .btn-next:hover { background: #0ea5e9; }
+  .btn-next:disabled { opacity: 0.4; cursor: default; }
+  .btn-restart { background: #334155; color: #e2e8f0; }
+  .btn-restart:hover { background: #475569; }
+
+  /* Result screen */
+  .result { text-align: center; padding: 40px 20px; max-width: 500px; }
+  .result-score { font-size: 4rem; font-weight: 800; color: #38bdf8; }
+  .result-label { font-size: 1.2rem; color: #94a3b8; margin-bottom: 8px; }
+  .result-msg { font-size: 1.1rem; margin-bottom: 30px; color: #e2e8f0; }
+  .result-breakdown { display: flex; gap: 24px; justify-content: center; margin: 20px 0 30px; }
+  .rb { text-align: center; }
+  .rb-val { font-size: 2rem; font-weight: 700; }
+  .rb-lbl { font-size: 0.78rem; color: #64748b; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>📚 DSA Quiz</h1>
+<p class="subtitle">90 Questions · Stacks · Trees · DP · Heaps · Hashing · Bitmasking · Greedy · BST</p>
+
+<div class="filters" id="filters"></div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-val blue" id="s-total">0</div><div class="stat-label">Attempted</div></div>
+  <div class="stat"><div class="stat-val green" id="s-correct">0</div><div class="stat-label">Correct</div></div>
+  <div class="stat"><div class="stat-val red" id="s-wrong">0</div><div class="stat-label">Wrong</div></div>
+  <div class="stat"><div class="stat-val" id="s-pct" style="color:#f59e0b">0%</div><div class="stat-label">Accuracy</div></div>
+</div>
+
+<div class="progress-wrap"><div class="progress-bar" id="prog" style="width:0%"></div></div>
+
+<div class="card" id="quiz-card">
+  <div class="q-meta" id="q-meta"></div>
+  <div class="q-num" id="q-num"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="explanation" id="explanation"></div>
+  <div class="btn-row">
+    <button class="btn btn-restart" onclick="restart()">🔄 Restart</button>
+    <button class="btn btn-next" id="btn-next" onclick="next()" disabled>Next →</button>
+  </div>
+</div>
+
+<div class="result hidden" id="result-screen">
+  <div class="result-score" id="r-score"></div>
+  <div class="result-label">Score</div>
+  <div class="result-msg" id="r-msg"></div>
+  <div class="result-breakdown">
+    <div class="rb"><div class="rb-val green" id="r-correct"></div><div class="rb-lbl">Correct</div></div>
+    <div class="rb"><div class="rb-val red" id="r-wrong"></div><div class="rb-lbl">Wrong</div></div>
+    <div class="rb"><div class="rb-val" style="color:#f59e0b" id="r-pts"></div><div class="rb-lbl">Points</div></div>
+  </div>
+  <button class="btn btn-next" style="margin:0 auto;display:block;font-size:1rem;padding:14px 32px" onclick="restart()">🔄 Play Again</button>
+</div>
+
+<script>
+const ALL = [
+  // SET 1
+  {q:"Which data structure is used to convert an infix expression to postfix?",o:["Queue","Stack","Tree","Heap"],a:2,tag:"Stacks",pts:1},
+  {q:"What is the maximum number of nodes at level 'L' of a binary tree?",o:["2^L","2^(L-1)","2^L - 1","2^(L+1)"],a:1,tag:"Binary Trees",pts:1},
+  {q:"In a Binary Search Tree, what is the complexity of searching in the worst case?",o:["O(1)","O(log N)","O(N)","O(N log N)"],a:3,tag:"BST",pts:1},
+  {q:"Which property is required for a problem to be solved using Dynamic Programming?",o:["LIFO","Overlapping Subproblems","First-In-First-Out","Greedy Choice"],a:2,tag:"DP",pts:1},
+  {q:"In a Max-Heap, the element at the root is always?",o:["Smallest","Median","Zero","Largest"],a:4,tag:"Priority Queue",pts:1},
+  {q:"Which traversal is used to get the non-decreasing order of elements in a BST?",o:["Pre-order","Post-order","In-order","Level-order"],a:3,tag:"BST",pts:1},
+  {q:"What is the time complexity of building a heap from an array of size N?",o:["O(N log N)","O(N)","O(log N)","O(N²)"],a:2,tag:"Priority Queue",pts:1},
+  {q:"In 0/1 Knapsack, the term '0/1' signifies:",o:["Binary search used","Items can be broken","Only 1 item exists","Items are either taken or left"],a:4,tag:"DP",pts:1},
+  {q:"Which bitwise operator is used to toggle a specific bit?",o:["AND (&)","OR (|)","XOR (^)","NOT (~)"],a:3,tag:"Bit Masking",pts:1},
+  {q:"A Greedy algorithm provides a global optimal solution if the problem has:",o:["Optimal Substructure","Overlapping subproblems","The Greedy Choice Property","Infinite memory"],a:3,tag:"Greedy",pts:1},
+  {q:"What is the output?\nStack s; s.push(10); s.push(20); s.pop(); print(s.top());",o:["10","20","Error","Empty"],a:1,tag:"Stacks",pts:2},
+  {q:"Output of 5 << 2?",o:["10","20","7","2.5"],a:2,tag:"Bit Masking",pts:2},
+  {q:"Given dp[i] = dp[i-1] + i, if dp[0]=0, what is dp[3]?",o:["3","5","4","6"],a:4,tag:"DP",pts:2},
+  {q:"A Binary Tree node has left and right. If both are NULL, the node is a:",o:["Root","Leaf","Internal Node","BST"],a:2,tag:"Binary Trees",pts:2},
+  {q:"Output:\nint x=10; int y=20;\nx=x^y; y=x^y; x=x^y;\nprint(x, y);",o:["10, 20","20, 10","20, 20","10, 10"],a:2,tag:"Bit Masking",pts:2},
+  // SET 2
+  {q:"Which data structure is best for implementing a Min-Priority Queue?",o:["Sorted Array","Linked List","Binary Heap","Stack"],a:3,tag:"Priority Queue",pts:1},
+  {q:"In DP, 'Memoization' is also known as:",o:["Top-down approach","Bottom-up approach","Recursive approach","Greedy approach"],a:1,tag:"DP",pts:1},
+  {q:"What is the height of a Null tree?",o:["-1","0","1","Undefined"],a:1,tag:"Binary Trees",pts:1},
+  {q:"Which hashing technique uses a second hash function to resolve collisions?",o:["Linear Probing","Quadratic Probing","Chaining","Double Hashing"],a:4,tag:"Hash maps",pts:1},
+  {q:"How many NULL pointers are there in a Binary Tree with N nodes?",o:["N","N+1","N-1","2N"],a:2,tag:"Binary Trees",pts:1},
+  {q:"The 'Next Greater Element' problem is most efficiently solved using:",o:["Queue","Hash Map","Priority Queue","Stack"],a:4,tag:"Stacks",pts:1},
+  {q:"Which of the following is a 4-dimensional DP state representation?",o:["dp[i][j]","dp[i]","dp[i][j][k][l]","dp[n]"],a:3,tag:"DP",pts:1},
+  {q:"What is the result of (x & (x-1)) == 0 for a positive integer x?",o:["x is odd","x is even","x is prime","x is a power of 2"],a:4,tag:"Bit Masking",pts:1},
+  {q:"In a BST, which node has no in-order successor?",o:["Root","Leftmost leaf","Rightmost node","Any leaf"],a:3,tag:"BST",pts:1},
+  {q:"The 'Longest Common Subsequence' is an example of:",o:["1D DP","2D DP","Greedy","Bitmask DP"],a:2,tag:"DP",pts:1},
+  {q:"In a Min-Heap {10, 20, 30}, after extractMin(), the new root is:",o:["10","20","30","NULL"],a:2,tag:"Priority Queue",pts:2},
+  {q:"What does (n & 1) check?",o:["If n is power of 2","If n is even","If n is zero","If n is odd"],a:4,tag:"Bit Masking",pts:2},
+  {q:"If In-order: D B E A F C and Pre-order: A B D E C F, what is the root?",o:["D","B","A","C"],a:3,tag:"Binary Trees",pts:2},
+  {q:"In a Hash Map with h(x) = key % 10, where does key = 25 go?",o:["Index 2","Index 5","Index 10","Index 0"],a:2,tag:"Hash maps",pts:2},
+  {q:"What is the output?\ns.push(1); s.push(2); print(s.size()); s.pop();",o:["1","2","0","Error"],a:2,tag:"Stacks",pts:2},
+  // SET 3
+  {q:"In a Binary Tree, Level Order Traversal is implemented using:",o:["Stack","Hash Map","Priority Queue","Queue"],a:4,tag:"Binary Trees",pts:1},
+  {q:"Which technique avoids collision by creating a linked list at each bucket?",o:["Open Addressing","Separate Chaining","Linear Probing","Rehashing"],a:2,tag:"Hash maps",pts:1},
+  {q:"A Greedy algorithm usually fails on which problem?",o:["Fractional Knapsack","Huffman Coding","0/1 Knapsack","Dijkstra's"],a:3,tag:"Greedy",pts:1},
+  {q:"DP on Trees usually involves which type of traversal?",o:["Level Order","Random","Pre-order","Post-order (Bottom-up)"],a:4,tag:"DP",pts:1},
+  {q:"What is the time complexity to insert an element into a Binary Heap of size N?",o:["O(1)","O(N)","O(log N)","O(N log N)"],a:3,tag:"Priority Queue",pts:1},
+  {q:"The 'Balance Factor' of a node in an AVL tree is:",o:["Height(L) - Height(R)","Value(L) - Value(R)","Height(L) + Height(R)","Size(L) / Size(R)"],a:1,tag:"BST",pts:1},
+  {q:"Which DP pattern is used for the 'Coin Change - Minimum Coins' problem?",o:["Knapsack","Fibonacci","Interval DP","Multi-dimensional"],a:1,tag:"DP",pts:1},
+  {q:"Bitmasking is often used to represent:",o:["Arrays","Sets","Trees","Queues"],a:2,tag:"Bit Masking",pts:1},
+  {q:"What does a 'Collision' in a Hash Map mean?",o:["Two keys have the same value","The key is null","The map is full","Two keys map to the same index"],a:4,tag:"Hash maps",pts:1},
+  {q:"The 'Stock Span Problem' is an application of:",o:["Greedy","Dynamic Programming","Stacks","Priority Queues"],a:3,tag:"Stacks",pts:1},
+  {q:"Value of dp[2][2] for 2D Grid path if dp[i][j]=dp[i-1][j]+dp[i][j-1], dp[0][j]=1, dp[i][0]=1?",o:["2","4","6","3"],a:3,tag:"DP",pts:2},
+  {q:"In BST: insert(10), insert(5), insert(15). The root's right child is:",o:["5","15","NULL","10"],a:2,tag:"BST",pts:2},
+  {q:"Output of 7 & 6 in binary?",o:["6","7","1","0"],a:1,tag:"Bit Masking",pts:2},
+  {q:"In a Max-Heap {50, 30, 40}, after insert(60), the root is:",o:["50","30","40","60"],a:4,tag:"Priority Queue",pts:2},
+  {q:"Result of 10 ^ 10 ^ 5?",o:["10","0","5","15"],a:3,tag:"Bit Masking",pts:2},
+  // SET 4
+  {q:"In 2D Grid DP, to reach (i, j), we usually check:",o:["(i-1, j) and (i, j-1)","(i+1, j) only","(0, 0)","(i-1, j-1) only"],a:1,tag:"DP",pts:1},
+  {q:"Which traversal visits the root first, then left, then right?",o:["In-order","Post-order","Pre-order","Level-order"],a:3,tag:"Binary Trees",pts:1},
+  {q:"Huffman coding is based on which approach?",o:["Dynamic Programming","Greedy","Backtracking","Divide and Conquer"],a:2,tag:"Greedy",pts:1},
+  {q:"What is the value of x ^ x?",o:["x","1","0","-1"],a:3,tag:"Bit Masking",pts:1},
+  {q:"A Full Binary Tree is a tree where:",o:["All leaves are at same level","Every node has 0 or 2 children","Every node has exactly 2 children","It is a BST"],a:2,tag:"Binary Trees",pts:1},
+  {q:"The space complexity of a 2D DP table of size M × N is:",o:["O(M+N)","O(M)","O(N)","O(M*N)"],a:4,tag:"DP",pts:1},
+  {q:"In a Min-Heap, where is the second smallest element?",o:["Right Child","At Level 1","At Level 2","Anywhere"],a:2,tag:"Priority Queue",pts:1},
+  {q:"A hash function that maps every key to a unique index is called:",o:["Perfect Hash","Universal Hash","Uniform Hash","Simple Hash"],a:1,tag:"Hash maps",pts:1},
+  {q:"The 'Edit Distance' problem is solved using:",o:["2D DP","1D DP","Greedy","Bit Masking"],a:1,tag:"DP",pts:1},
+  {q:"Which data structure is used to find the 'Median of a Stream'?",o:["Two Stacks","Two Heaps","Two Queues","One Hash Map"],a:2,tag:"Priority Queue",pts:1},
+  {q:"Which node is the in-order successor of 10 in BST: {5, 10, 15}?",o:["5","15","Root","None"],a:2,tag:"BST",pts:2},
+  {q:"Time complexity of: for(int i=0; i < (1 << n); i++) {}?",o:["O(n)","O(n²)","O(log n)","O(2^n)"],a:4,tag:"Bit Masking",pts:2},
+  {q:"In 0/1 Knapsack, if capacity is 0, the profit is:",o:["Max","Weight","Undefined","0"],a:4,tag:"DP",pts:2},
+  {q:"Output of Integer.bitCount(7)?",o:["1","2","3","7"],a:3,tag:"Bit Masking",pts:2},
+  {q:"In a Binary Tree stored as 0-indexed array, if node is at index i, its left child is at:",o:["2i","2i+1","2i+2","i/2"],a:2,tag:"Binary Trees",pts:2},
+  // SET 5
+  {q:"In a Binary Tree, the number of leaf nodes is always:",o:["One more than nodes with 2 children","Equal to nodes with 2 children","Half of total nodes","N/2"],a:1,tag:"Binary Trees",pts:1},
+  {q:"Which traversal can reconstruct a Binary Tree uniquely along with In-order?",o:["Only Pre-order","Only Post-order","Level-order","Either Pre-order or Post-order"],a:4,tag:"Binary Trees",pts:1},
+  {q:"In Bitmasking, (1 << i) creates a mask with:",o:["All bits set","Only the i-th bit set","i bits set","i-th bit as 0"],a:2,tag:"Bit Masking",pts:1},
+  {q:"The 'House Robber' problem is a classic example of:",o:["Greedy","1D DP","BST","Stack"],a:2,tag:"DP",pts:1},
+  {q:"The 'Valid Parentheses' problem uses:",o:["Queue","Priority Queue","Stack","Trie"],a:3,tag:"Stacks",pts:1},
+  {q:"What is the load factor of a Hash Map?",o:["n/m","m/n","n*m","n+m"],a:1,tag:"Hash maps",pts:1},
+  {q:"Which is a self-balancing BST?",o:["Binary Tree","Heap","Trie","AVL Tree"],a:4,tag:"BST",pts:1},
+  {q:"Greedy choice is made at each step based on:",o:["Future consequences","Current best option","Past results","Random choice"],a:2,tag:"Greedy",pts:1},
+  {q:"How many bits are needed to represent a mask for 10 items?",o:["1","10","2^10","100"],a:2,tag:"Bit Masking",pts:1},
+  {q:"In DP on Trees, dp[u] usually depends on:",o:["The root","The parent","The siblings","The children"],a:4,tag:"DP",pts:1},
+  {q:"If dp[i]=min(dp[i-1],dp[i-2])+cost[i], what is dp[2] if dp[0]=10, dp[1]=20, cost[2]=5?",o:["15","25","30","5"],a:1,tag:"DP",pts:2},
+  {q:"What happens if you pop() an empty stack?",o:["Returns 0","Returns NULL","Underflow error","Nothing"],a:3,tag:"Stacks",pts:2},
+  {q:"Output: print(1 << 0)",o:["0","1","2","Error"],a:2,tag:"Bit Masking",pts:2},
+  {q:"If h(x) = x % 7, do keys 8 and 15 collide?",o:["TRUE","FALSE","Depends","Error"],a:1,tag:"Hash maps",pts:2},
+  {q:"How many edges in a tree with 10 nodes?",o:["10","11","9","20"],a:3,tag:"Binary Trees",pts:2},
+  // SET 6
+  {q:"A 'Complete Binary Tree' is filled from:",o:["Right to Left","Randomly","Bottom to Top","Top to Bottom, Left to Right"],a:4,tag:"Binary Trees",pts:1},
+  {q:"The 'Subset Sum' problem is solved using:",o:["Greedy","DP","Binary Search","Stack"],a:2,tag:"DP",pts:1},
+  {q:"What is the time complexity to find the max element in a Min-Heap?",o:["O(1)","O(log N)","O(N)","O(N log N)"],a:3,tag:"Priority Queue",pts:1},
+  {q:"Which is an 'Advanced Hashing' technique?",o:["Linear Probing","Consistent Hashing","Simple Division","Modular Hashing"],a:2,tag:"Hash maps",pts:1},
+  {q:"In 3D DP, a state dp[i][j][k] — what does k usually represent?",o:["A third constraint","The final answer","A loop variable","A constant"],a:1,tag:"DP",pts:1},
+  {q:"The 'Expression Evaluation' problem is typically solved using:",o:["Two Stacks","Two Queues","One Tree","Greedy"],a:1,tag:"Stacks",pts:1},
+  {q:"In a BST, the smallest element is found by:",o:["Going Right","Going Left","At Root","Level Traversal"],a:2,tag:"BST",pts:1},
+  {q:"Which technique finds 'Longest Increasing Subsequence' in O(N log N)?",o:["Greedy","Stack","DP + Binary Search","Hashing"],a:3,tag:"DP",pts:1},
+  {q:"'Trailing Zeros in Factorial' is related to:",o:["Powers of 2","Binary representation","Powers of 5","XOR"],a:3,tag:"Bit Masking",pts:1},
+  {q:"In Greedy, the 'Interval Scheduling' problem sorts intervals by:",o:["Start time","End time","Duration","Profit"],a:2,tag:"Greedy",pts:1},
+  {q:"What is ~0 in a 4-bit system?",o:["0","1","1111 (15)","1000"],a:3,tag:"Bit Masking",pts:2},
+  {q:"In a BST, if we delete a leaf node, how many pointers change?",o:["0","All","2","1"],a:4,tag:"BST",pts:2},
+  {q:"In dp[n+1], why use n+1?",o:["To include the 0-th index","Memory alignment","To store the sum","It is a rule"],a:1,tag:"DP",pts:2},
+  {q:"Max number of elements in a heap of height 2?",o:["3","7","15","4"],a:2,tag:"Priority Queue",pts:2},
+  {q:"x & -x gives:",o:["All set bits","One's Complement","Zero","The rightmost set bit"],a:4,tag:"Bit Masking",pts:2},
+];
+
+const TAGS = [...new Set(ALL.map(q=>q.tag))].sort();
+const LETTERS = ['A','B','C','D'];
+let questions=[], idx=0, correct=0, wrong=0, totalPts=0, answered=false, activeTag='All';
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function setFilter(tag){
+  activeTag=tag;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.tag===tag));
+  restart();
+}
+
+function restart(){
+  const pool = activeTag==='All' ? ALL : ALL.filter(q=>q.tag===activeTag);
+  questions = shuffle(pool);
+  idx=0; correct=0; wrong=0; totalPts=0; answered=false;
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('quiz-card').classList.remove('hidden');
+  updateStats(); renderQ();
+}
+
+function updateStats(){
+  const tot=correct+wrong;
+  document.getElementById('s-total').textContent=tot;
+  document.getElementById('s-correct').textContent=correct;
+  document.getElementById('s-wrong').textContent=wrong;
+  document.getElementById('s-pct').textContent=tot?Math.round(correct/tot*100)+'%':'0%';
+  const pct=questions.length?Math.round(idx/questions.length*100):0;
+  document.getElementById('prog').style.width=pct+'%';
+}
+
+function renderQ(){
+  if(idx>=questions.length){ showResult(); return; }
+  answered=false;
+  const q=questions[idx];
+  document.getElementById('q-meta').innerHTML=`
+    <span class="badge badge-topic">${q.tag}</span>
+    <span class="badge badge-pts">${q.pts} pt${q.pts>1?'s':''}</span>`;
+  document.getElementById('q-num').textContent=`Question ${idx+1} of ${questions.length}`;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('options');
+  opts.innerHTML='';
+  q.o.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='opt'; d.dataset.i=i+1;
+    d.innerHTML=`<span class="letter">${LETTERS[i]}</span><span>${o}</span>`;
+    d.onclick=()=>pick(i+1);
+    opts.appendChild(d);
+  });
+  document.getElementById('explanation').className='explanation';
+  document.getElementById('btn-next').disabled=true;
+}
+
+function pick(choice){
+  if(answered) return;
+  answered=true;
+  const q=questions[idx];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>{
+    const i=parseInt(o.dataset.i);
+    o.classList.add('locked');
+    if(i===q.a) o.classList.add('correct');
+    else if(i===choice && choice!==q.a) o.classList.add('wrong');
+    else o.classList.add('dimmed');
+  });
+  if(choice===q.a){ correct++; totalPts+=q.pts; }
+  else wrong++;
+  updateStats();
+  document.getElementById('btn-next').disabled=false;
+}
+
+function next(){ idx++; renderQ(); }
+
+function showResult(){
+  document.getElementById('quiz-card').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+  const tot=correct+wrong, pct=tot?Math.round(correct/tot*100):0;
+  document.getElementById('r-score').textContent=pct+'%';
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=wrong;
+  document.getElementById('r-pts').textContent=totalPts;
+  const msg = pct>=80?"🏆 Excellent! You've mastered this!":pct>=60?"👍 Good job! Keep practicing!":"💪 Keep going! Practice makes perfect!";
+  document.getElementById('r-msg').textContent=msg;
+}
+
+// Build filter buttons
+const fc=document.getElementById('filters');
+['All',...TAGS].forEach(t=>{
+  const b=document.createElement('button');
+  b.className='filter-btn'+(t==='All'?' active':'');
+  b.dataset.tag=t; b.textContent=t;
+  b.onclick=()=>setFilter(t);
+  fc.appendChild(b);
+});
+
+restart();
+</script>
+</body>
+</html>
